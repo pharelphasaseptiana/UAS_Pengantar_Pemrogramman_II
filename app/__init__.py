@@ -14,7 +14,7 @@ def create_app(config_class=Config):
     # Register blueprints
     from app.auth import auth_bp
     from app.admin import admin_bp
-    from app.public import public_bp
+    from app.main import public_bp
     from app.user import user_bp
 
     app.register_blueprint(auth_bp, url_prefix='/auth')

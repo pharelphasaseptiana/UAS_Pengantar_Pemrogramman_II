@@ -1,5 +1,5 @@
 from flask import render_template, request, current_app
-from app.public import public_bp
+from app.main import public_bp
 from app.models import Equipment, Category
 
 
