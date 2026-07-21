@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Reservasi — CampusMedia{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Riwayat Reservasi</h3>
+            <p class="text-muted mb-0">Daftar semua reservasi peralatan Anda</p>
+        </div>
+        <a href="{{ url_for('public.equipment_list') }}" class="btn btn-dark rounded-pill">
+            <i class="bi bi-plus-lg me-1"></i> Buat Reservasi
+        </a>
+    </div>
+
+    {% if reservations %}
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Peralatan</th>
+                        <th>Waktu Peminjaman</th>
+                        <th>Tujuan</th>
+                        <th>Status</th>
+                        <th class="text-end">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservations %}
+                    <tr>
+                        <td>
+                            <div class="fw-semibold text-dark">{{ r.equipment.name }}</div>
+                            <small class="text-muted">{{ r.quantity }} unit</small>
+                        </td>
+                        <td>
+                            <div>{{ r.borrow_time.strftime('%d %b %Y, %H:%M') }}</div>
+                            <small class="text-muted">s/d {{ r.return_time.strftime('%d %b %Y, %H:%M') }}</small>
+                        </td>
+                        <td>
+                            <span class="d-inline-block text-truncate" style="max-width: 200px;" title="{{ r.purpose }}">
+                                {{ r.purpose }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if r.status == 'Menunggu' %}
+                                <span class="badge badge-status-menunggu">Menunggu Persetujuan</span>
+                            {% elif r.status == 'Disetujui' %}
+                                <span class="badge badge-status-disetujui">Disetujui</span>
+                            {% elif r.status == 'Ditolak' %}
+                                <span class="badge badge-status-ditolak">Ditolak</span>
+                            {% elif r.status == 'Dikembalikan' %}
+                                <span class="badge badge-status-dikembalikan">Dikembalikan</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('user.reservation_detail', id=r.id) }}" class="btn btn-light btn-sm rounded-pill">
+                                Detail <i class="bi bi-chevron-right ms-1"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Pagination -->
+    {% set endpoint = 'user.reservations' %}
+    {% include 'components/pagination.html' %}
+    
+    {% else %}
+    <div class="empty-state card border-0 shadow-sm" style="background-color: var(--white);">
+        <i class="bi bi-calendar-x d-block"></i>
+        <h5>Belum Ada Reservasi</h5>
+        <p>Anda belum pernah melakukan reservasi peralatan. Mulai cari peralatan yang Anda butuhkan sekarang.</p>
+        <a href="{{ url_for('public.equipment_list') }}" class="btn btn-outline-dark rounded-pill mt-3">Cari Peralatan</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

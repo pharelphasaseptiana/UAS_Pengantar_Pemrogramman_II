@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Detail Reservasi — CampusMedia{% endblock %}
+
+{% block content %}
+<div class="container section-padding">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="mb-4">
+                <a href="{{ url_for('user.reservations') }}" class="text-decoration-none text-muted mb-2 d-inline-block">
+                    <i class="bi bi-arrow-left me-1"></i> Kembali ke Riwayat
+                </a>
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="fw-bold mb-0">Detail Reservasi</h2>
+                    {% if reservation.status == 'Menunggu' %}
+                        <span class="badge badge-status-menunggu px-3 py-2 fs-6">Menunggu Persetujuan</span>
+                    {% elif reservation.status == 'Disetujui' %}
+                        <span class="badge badge-status-disetujui px-3 py-2 fs-6">Disetujui</span>
+                    {% elif reservation.status == 'Ditolak' %}
+                        <span class="badge badge-status-ditolak px-3 py-2 fs-6">Ditolak</span>
+                    {% elif reservation.status == 'Dikembalikan' %}
+                        <span class="badge badge-status-dikembalikan px-3 py-2 fs-6">Dikembalikan</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if reservation.status == 'Ditolak' and reservation.reject_reason %}
+            <div class="alert alert-danger mb-4 d-flex gap-3 align-items-start border-0 shadow-sm">
+                <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                <div>
+                    <strong>Reservasi Ditolak</strong>
+                    <p class="mb-0 mt-1 small">{{ reservation.reject_reason }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="mb-4 pb-2 border-bottom">Informasi Peralatan</h5>
+                    
+                    <div class="d-flex align-items-start gap-4 mb-3">
+                        <div style="font-size: 3rem; color: var(--gray-300); line-height: 1;">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <div>
+                            <h4 class="mb-1">{{ reservation.equipment.name }}</h4>
+                            <p class="text-muted mb-2">{{ reservation.equipment.brand or '-' }}</p>
+                            <span class="badge bg-light text-dark border border-secondary-subtle">
+                                {{ reservation.equipment.category.name }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="mb-4 pb-2 border-bottom">Detail Peminjaman</h5>
+                    
+                    <div class="row mb-4">
+                        <div class="col-sm-6 mb-3 mb-sm-0">
+                            <div class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-1">Jumlah</div>
+                            <div class="fs-5">{{ reservation.quantity }} Unit</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-1">Diajukan Pada</div>
+                            <div>{{ reservation.created_at.strftime('%d %b %Y, %H:%M') }}</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4 p-3 rounded" style="background-color: var(--gray-50);">
+                        <div class="col-sm-6 mb-3 mb-sm-0">
+                            <div class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-2">Waktu Peminjaman</div>
+                            <div class="fw-semibold text-dark"><i class="bi bi-calendar-event me-2"></i>{{ reservation.borrow_time.strftime('%d %b %Y') }}</div>
+                            <div class="text-muted ms-4"><i class="bi bi-clock me-2"></i>{{ reservation.borrow_time.strftime('%H:%M') }} WIB</div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-2">Waktu Pengembalian</div>
+                            <div class="fw-semibold text-dark"><i class="bi bi-calendar-check me-2"></i>{{ reservation.return_time.strftime('%d %b %Y') }}</div>
+                            <div class="text-muted ms-4"><i class="bi bi-clock me-2"></i>{{ reservation.return_time.strftime('%H:%M') }} WIB</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-2">Tujuan Penggunaan</div>
+                        <p class="mb-0 bg-white p-3 border rounded">{{ reservation.purpose }}</p>
+                    </div>
+
+                    {% if reservation.course or reservation.lecturer %}
+                    <div class="row">
+                        {% if reservation.course %}
+                        <div class="col-sm-6 mb-3 mb-sm-0">
+                            <div class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-1">Mata Kuliah</div>
+                            <div>{{ reservation.course }}</div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if reservation.lecturer %}
+                        <div class="col-sm-6">
+                            <div class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-1">Dosen Pengampu</div>
+                            <div>{{ reservation.lecturer }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if reservation.status == 'Menunggu' %}
+            <div class="alert alert-info mt-4 border-0 shadow-sm d-flex gap-3 align-items-center">
+                <i class="bi bi-info-circle-fill fs-4"></i>
+                <div class="small">
+                    Reservasi Anda sedang dalam antrean. Silakan periksa kembali halaman ini secara berkala untuk melihat perubahan status dari Admin.
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
