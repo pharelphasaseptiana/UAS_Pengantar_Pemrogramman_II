@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Daftar — CampusMedia{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 520px;">
+        <div class="text-center mb-4">
+            <h2><i class="bi bi-display me-2"></i>CampusMedia</h2>
+            <p class="auth-subtitle">Buat akun baru untuk reservasi peralatan</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.register') }}" class="needs-validation" novalidate>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="identifier" class="form-label">NIM / NIDN</label>
+                    <input type="text" class="form-control" id="identifier" name="identifier" placeholder="Contoh: 301250016" required>
+                    <div class="invalid-feedback">NIM/NIDN wajib diisi.</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="full_name" class="form-label">Nama Lengkap</label>
+                    <input type="text" class="form-control" id="full_name" name="full_name" placeholder="Nama lengkap" required>
+                    <div class="invalid-feedback">Nama wajib diisi.</div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" name="email" placeholder="nama@email.com" required>
+                <div class="invalid-feedback">Masukkan email yang valid.</div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" class="form-control" id="password" name="password" placeholder="Minimal 6 karakter" required minlength="6">
+                    <div class="invalid-feedback">Password minimal 6 karakter.</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="user_type" class="form-label">Tipe Pengguna</label>
+                    <select class="form-select" id="user_type" name="user_type" required>
+                        <option value="">Pilih tipe</option>
+                        <option value="Mahasiswa">Mahasiswa</option>
+                        <option value="Dosen">Dosen</option>
+                    </select>
+                    <div class="invalid-feedback">Pilih tipe pengguna.</div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="study_program" class="form-label">Program Studi</label>
+                    <input type="text" class="form-control" id="study_program" name="study_program" placeholder="Contoh: Teknik Informatika">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="phone_number" class="form-label">No. Telepon</label>
+                    <input type="tel" class="form-control" id="phone_number" name="phone_number" placeholder="08xxxxxxxxxx" required>
+                    <div class="invalid-feedback">No. telepon wajib diisi.</div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="semester" class="form-label">Semester</label>
+                    <select class="form-select" id="semester" name="semester">
+                        <option value="">Pilih semester</option>
+                        {% for i in range(1, 9) %}
+                        <option value="{{ i }}">Semester {{ i }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="class_name" class="form-label">Kelas</label>
+                    <input type="text" class="form-control" id="class_name" name="class_name" placeholder="Contoh: 2B">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-100 btn-lg rounded-pill mt-2">Daftar</button>
+        </form>
+
+        <div class="auth-divider">atau</div>
+
+        <div class="text-center">
+            <p class="mb-0" style="font-size: 0.875rem; color: var(--gray-500);">
+                Sudah punya akun? <a href="{{ url_for('auth.login') }}" class="fw-semibold" style="color: var(--black);">Masuk di sini</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
