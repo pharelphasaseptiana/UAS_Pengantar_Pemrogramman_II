@@ -12,10 +12,10 @@ def create_app(config_class=Config):
     login_manager.init_app(app)
 
     # Register blueprints
-    from app.auth.routes import auth_bp
-    from app.admin.routes import admin_bp
-    from app.public.routes import public_bp
-    from app.user.routes import user_bp
+    from app.auth import auth_bp
+    from app.admin import admin_bp
+    from app.public import public_bp
+    from app.user import user_bp
 
     app.register_blueprint(auth_bp, url_prefix='/auth')
     app.register_blueprint(admin_bp, url_prefix='/admin')
