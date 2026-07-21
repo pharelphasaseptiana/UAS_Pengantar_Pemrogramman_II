@@ -1,1 +1,23 @@
+# PDF
 *.pdf
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environment
+venv/
+
+# Environment
+.env
+
+# Flask
+instance/
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
