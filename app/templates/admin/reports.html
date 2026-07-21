@@ -1,0 +1,85 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Laporan Sistem{% endblock %}
+{% block page_title %}Laporan & Statistik{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom border-light p-4">
+                <h6 class="mb-0 fw-bold text-uppercase letter-spacing-1 text-muted">Distribusi Pengguna</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Tipe Pengguna</th>
+                            <th class="text-end pe-4">Jumlah Akun</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_type, count in user_stats %}
+                        <tr>
+                            <td class="ps-4 fw-semibold">{{ user_type }}</td>
+                            <td class="text-end pe-4">{{ count }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="text-center py-3 text-muted">Belum ada data.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-bottom border-light p-4">
+                <h6 class="mb-0 fw-bold text-uppercase letter-spacing-1 text-muted">Kondisi Peralatan</h6>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Kondisi</th>
+                            <th class="text-end pe-4">Jumlah Unit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for condition, count in equip_stats %}
+                        <tr>
+                            <td class="ps-4">
+                                {% if condition == 'Baik' %}
+                                    <span class="text-success fw-semibold"><i class="bi bi-check-circle me-2"></i>Baik</span>
+                                {% elif condition == 'Perlu Perbaikan' %}
+                                    <span class="text-warning fw-semibold"><i class="bi bi-wrench me-2"></i>Perlu Perbaikan</span>
+                                {% else %}
+                                    <span class="text-danger fw-semibold"><i class="bi bi-x-circle me-2"></i>Rusak</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">{{ count }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="2" class="text-center py-3 text-muted">Belum ada data.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body text-center p-5">
+        <i class="bi bi-printer fs-1 text-muted mb-3 d-block"></i>
+        <h5 class="fw-bold">Cetak Laporan Lengkap</h5>
+        <p class="text-muted mb-4">Anda dapat mencetak halaman ini atau menyimpannya sebagai PDF menggunakan fitur cetak dari browser (Ctrl+P / Cmd+P).</p>
+        <button onclick="window.print()" class="btn btn-dark rounded-pill px-4"><i class="bi bi-printer me-2"></i>Cetak Halaman Ini</button>
+    </div>
+</div>
+{% endblock %}

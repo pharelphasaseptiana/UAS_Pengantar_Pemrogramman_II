@@ -1,0 +1,93 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Kelola Peralatan{% endblock %}
+{% block page_title %}Manajemen Peralatan{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-1 fw-bold">Daftar Peralatan</h5>
+            <p class="text-muted mb-0 small">Kelola seluruh data alat multimedia kampus</p>
+        </div>
+        <a href="{{ url_for('admin.equipment_add') }}" class="btn btn-dark rounded-pill px-4">
+            <i class="bi bi-plus-lg me-1"></i> Tambah Peralatan
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Nama & Merek</th>
+                    <th>Kategori</th>
+                    <th>Lokasi</th>
+                    <th>Stok (Tersedia)</th>
+                    <th>Kondisi</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-semibold text-dark">{{ item.name }}</div>
+                        <small class="text-muted">{{ item.brand or '-' }}</small>
+                    </td>
+                    <td>
+                        <span class="badge bg-light text-dark border">{{ item.category.name }}</span>
+                    </td>
+                    <td>
+                        <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ item.location or '-' }}</div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ item.stock }}</div>
+                        <small class="text-muted">({{ item.available_stock }} tersedia)</small>
+                    </td>
+                    <td>
+                        {% if item.condition == 'Baik' %}
+                            <span class="text-success small fw-semibold"><i class="bi bi-check-circle me-1"></i>Baik</span>
+                        {% elif item.condition == 'Perlu Perbaikan' %}
+                            <span class="text-warning small fw-semibold"><i class="bi bi-wrench me-1"></i>Perlu Perbaikan</span>
+                        {% else %}
+                            <span class="text-danger small fw-semibold"><i class="bi bi-x-circle me-1"></i>Rusak</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if item.status == 'Tersedia' %}
+                            <span class="badge badge-stock-available">Tersedia</span>
+                        {% else %}
+                            <span class="badge badge-stock-empty">Tidak Tersedia</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <a href="{{ url_for('admin.equipment_edit', id=item.id) }}" class="btn btn-sm btn-light" title="Edit">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger ms-1" title="Hapus"
+                                data-bs-toggle="modal" data-bs-target="#deleteConfirmModal"
+                                data-item-name="{{ item.name }}"
+                                data-delete-url="{{ url_for('admin.equipment_delete', id=item.id) }}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox fs-2 d-block mb-3"></i>
+                        Data peralatan belum tersedia.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% set endpoint = 'admin.equipment_list' %}
+{% include 'components/pagination.html' %}
+{% endblock %}

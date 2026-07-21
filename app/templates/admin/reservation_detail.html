@@ -1,0 +1,155 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Detail Reservasi{% endblock %}
+{% block page_title %}Detail Reservasi{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a href="{{ url_for('admin.reservation_list') }}" class="text-decoration-none text-muted mb-2 d-inline-block">
+                <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
+            </a>
+            <div class="d-flex justify-content-between align-items-center">
+                <h4 class="fw-bold mb-0">Reservasi #{{ reservation.id }}</h4>
+                {% if reservation.status == 'Menunggu' %}
+                    <span class="badge badge-status-menunggu px-3 py-2 fs-6">Menunggu Persetujuan</span>
+                {% elif reservation.status == 'Disetujui' %}
+                    <span class="badge badge-status-disetujui px-3 py-2 fs-6">Disetujui</span>
+                {% elif reservation.status == 'Ditolak' %}
+                    <span class="badge badge-status-ditolak px-3 py-2 fs-6">Ditolak</span>
+                {% elif reservation.status == 'Dikembalikan' %}
+                    <span class="badge badge-status-dikembalikan px-3 py-2 fs-6">Dikembalikan</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h6 class="text-uppercase letter-spacing-1 text-muted fw-bold mb-4 border-bottom pb-2">Informasi Peminjam</h6>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <small class="text-muted d-block">Nama Lengkap</small>
+                        <span class="fw-semibold">{{ reservation.user.full_name }}</span>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <small class="text-muted d-block">Identitas (NIM/NIDN)</small>
+                        <span>{{ reservation.user.identifier }} ({{ reservation.user.user_type }})</span>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <small class="text-muted d-block">Email & No. Telepon</small>
+                        <span>{{ reservation.user.email }} | {{ reservation.user.phone_number }}</span>
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <small class="text-muted d-block">Fakultas / Prodi / Kelas</small>
+                        <span>{{ reservation.user.study_program or '-' }} {% if reservation.user.semester %}(Smt {{ reservation.user.semester }}){% endif %} - Kelas {{ reservation.user.class_name or '-' }}</span>
+                    </div>
+                </div>
+
+                <h6 class="text-uppercase letter-spacing-1 text-muted fw-bold mb-4 mt-3 border-bottom pb-2">Informasi Peralatan</h6>
+                <div class="row align-items-center mb-4">
+                    <div class="col-sm-8">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-light p-3 rounded-3 text-secondary fs-4"><i class="bi bi-box-seam"></i></div>
+                            <div>
+                                <h5 class="mb-1">{{ reservation.equipment.name }}</h5>
+                                <div class="text-muted small">{{ reservation.equipment.category.name }} | {{ reservation.equipment.brand or '-' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4 text-sm-end mt-3 mt-sm-0">
+                        <div class="text-muted small text-uppercase mb-1">Jumlah Pinjam</div>
+                        <div class="fs-4 fw-bold">{{ reservation.quantity }} Unit</div>
+                        {% if reservation.status == 'Menunggu' %}
+                        <div class="small {% if reservation.equipment.available_stock >= reservation.quantity %}text-success{% else %}text-danger{% endif %}">
+                            Tersedia: {{ reservation.equipment.available_stock }} Unit
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <h6 class="text-uppercase letter-spacing-1 text-muted fw-bold mb-4 mt-3 border-bottom pb-2">Jadwal & Tujuan</h6>
+                <div class="row mb-4 p-3 rounded" style="background-color: var(--gray-50);">
+                    <div class="col-sm-6 mb-3 mb-sm-0 border-end border-light">
+                        <small class="text-muted text-uppercase d-block mb-1">Waktu Pinjam</small>
+                        <div class="fw-semibold text-dark"><i class="bi bi-calendar-event me-2"></i>{{ reservation.borrow_time.strftime('%d %b %Y') }}</div>
+                        <div class="text-muted ms-4"><i class="bi bi-clock me-2"></i>{{ reservation.borrow_time.strftime('%H:%M') }} WIB</div>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted text-uppercase d-block mb-1">Waktu Kembali</small>
+                        <div class="fw-semibold text-dark"><i class="bi bi-calendar-check me-2"></i>{{ reservation.return_time.strftime('%d %b %Y') }}</div>
+                        <div class="text-muted ms-4"><i class="bi bi-clock me-2"></i>{{ reservation.return_time.strftime('%H:%M') }} WIB</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Tujuan Penggunaan</small>
+                    <p class="bg-white border rounded p-3 mb-0">{{ reservation.purpose }}</p>
+                </div>
+                
+                {% if reservation.course or reservation.lecturer %}
+                <div class="row mt-3">
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Mata Kuliah</small>
+                        <span>{{ reservation.course or '-' }}</span>
+                    </div>
+                    <div class="col-sm-6">
+                        <small class="text-muted d-block">Dosen Pengampu</small>
+                        <span>{{ reservation.lecturer or '-' }}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if reservation.status == 'Ditolak' and reservation.reject_reason %}
+                <div class="mt-4 p-3 bg-danger bg-opacity-10 rounded border border-danger-subtle text-danger">
+                    <strong class="d-block mb-1"><i class="bi bi-exclamation-triangle me-2"></i>Alasan Penolakan:</strong>
+                    {{ reservation.reject_reason }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions Sidebar -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
+            <div class="card-body p-4">
+                <h6 class="text-uppercase letter-spacing-1 text-muted fw-bold mb-3">Aksi Administratif</h6>
+                
+                {% if reservation.status == 'Menunggu' %}
+                    {% if reservation.equipment.available_stock >= reservation.quantity %}
+                    <form method="POST" action="{{ url_for('admin.reservation_approve', id=reservation.id) }}" class="mb-2">
+                        <button type="submit" class="btn btn-dark w-100 rounded-pill"><i class="bi bi-check-lg me-2"></i>Setujui Reservasi</button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-warning py-2 small mb-3">
+                        <i class="bi bi-exclamation-triangle me-1"></i> Stok tidak mencukupi untuk disetujui.
+                    </div>
+                    {% endif %}
+                    <button type="button" class="btn btn-outline-danger w-100 rounded-pill" data-bs-toggle="modal" data-bs-target="#rejectModal" data-reject-url="{{ url_for('admin.reservation_reject', id=reservation.id) }}">
+                        <i class="bi bi-x-lg me-2"></i>Tolak Reservasi
+                    </button>
+
+                {% elif reservation.status == 'Disetujui' %}
+                    <form method="POST" action="{{ url_for('admin.reservation_return', id=reservation.id) }}">
+                        <button type="submit" class="btn btn-success w-100 rounded-pill"><i class="bi bi-arrow-return-left me-2"></i>Konfirmasi Pengembalian</button>
+                    </form>
+                    <p class="text-muted small mt-3 text-center">Klik saat peralatan telah dikembalikan ke ruang admin untuk memulihkan stok.</p>
+
+                {% elif reservation.status == 'Dikembalikan' %}
+                    <div class="text-center py-3 text-muted">
+                        <i class="bi bi-check-circle fs-1 d-block mb-2 text-success"></i>
+                        Reservasi telah selesai.<br>Peralatan sudah dikembalikan.
+                    </div>
+
+                {% elif reservation.status == 'Ditolak' %}
+                    <div class="text-center py-3 text-muted">
+                        <i class="bi bi-x-circle fs-1 d-block mb-2 text-danger"></i>
+                        Reservasi ditolak.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

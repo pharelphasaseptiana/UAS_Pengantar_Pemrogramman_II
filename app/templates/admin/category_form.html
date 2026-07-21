@@ -1,0 +1,32 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" class="needs-validation" novalidate>
+                    <div class="mb-4">
+                        <label for="name" class="form-label">Nama Kategori <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ category.name if category else '' }}" required>
+                        <div class="invalid-feedback">Nama kategori wajib diisi.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="description" class="form-label">Deskripsi</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Opsional...">{{ category.description if category else '' }}</textarea>
+                    </div>
+
+                    <div class="d-flex gap-3 pt-3 border-top">
+                        <button type="submit" class="btn btn-dark px-4 rounded-pill">Simpan Kategori</button>
+                        <a href="{{ url_for('admin.category_list') }}" class="btn btn-light px-4 rounded-pill">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

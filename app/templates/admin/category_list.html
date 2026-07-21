@@ -1,0 +1,63 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Kategori Peralatan{% endblock %}
+{% block page_title %}Kategori Peralatan{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1 fw-bold">Daftar Kategori</h5>
+                    <p class="text-muted mb-0 small">Kelola kategori untuk pengelompokan peralatan</p>
+                </div>
+                <a href="{{ url_for('admin.category_add') }}" class="btn btn-dark rounded-pill px-4">
+                    <i class="bi bi-plus-lg me-1"></i> Tambah Kategori
+                </a>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Nama Kategori</th>
+                            <th>Deskripsi</th>
+                            <th class="text-center">Jumlah Alat</th>
+                            <th class="text-end pe-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categories %}
+                        <tr>
+                            <td class="ps-4 fw-semibold text-dark">{{ cat.name }}</td>
+                            <td><span class="text-muted small">{{ cat.description or '-' }}</span></td>
+                            <td class="text-center">
+                                <span class="badge bg-light text-dark border">{{ cat.equipments|length }}</span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{{ url_for('admin.category_edit', id=cat.id) }}" class="btn btn-sm btn-light" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger ms-1" title="Hapus"
+                                        data-bs-toggle="modal" data-bs-target="#deleteConfirmModal"
+                                        data-item-name="Kategori '{{ cat.name }}'"
+                                        data-delete-url="{{ url_for('admin.category_delete', id=cat.id) }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">Belum ada kategori.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" class="needs-validation" novalidate>
+                    <h5 class="mb-4 pb-2 border-bottom">Informasi Dasar</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label for="name" class="form-label">Nama Peralatan <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ item.name if item else '' }}" required>
+                            <div class="invalid-feedback">Nama peralatan wajib diisi.</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="category_id" class="form-label">Kategori <span class="text-danger">*</span></label>
+                            <select class="form-select" id="category_id" name="category_id" required>
+                                <option value="">Pilih kategori</option>
+                                {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if item and item.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">Pilih kategori.</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="brand" class="form-label">Merek / Tipe</label>
+                            <input type="text" class="form-control" id="brand" name="brand" value="{{ item.brand if item else '' }}">
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label for="location" class="form-label">Lokasi Penyimpanan</label>
+                            <input type="text" class="form-control" id="location" name="location" value="{{ item.location if item else '' }}" placeholder="Contoh: Lemari A, Rak 2">
+                        </div>
+                    </div>
+
+                    <h5 class="mb-4 mt-2 pb-2 border-bottom">Inventaris & Status</h5>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="stock" class="form-label">Jumlah Stok <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="stock" name="stock" min="0" value="{{ item.stock if item else 1 }}" required>
+                            <div class="invalid-feedback">Stok wajib diisi dengan angka.</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="condition" class="form-label">Kondisi <span class="text-danger">*</span></label>
+                            <select class="form-select" id="condition" name="condition" required>
+                                <option value="Baik" {% if item and item.condition == 'Baik' %}selected{% endif %}>Baik</option>
+                                <option value="Perlu Perbaikan" {% if item and item.condition == 'Perlu Perbaikan' %}selected{% endif %}>Perlu Perbaikan</option>
+                                <option value="Rusak" {% if item and item.condition == 'Rusak' %}selected{% endif %}>Rusak</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <label for="status" class="form-label">Status <span class="text-danger">*</span></label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="Tersedia" {% if item and item.status == 'Tersedia' %}selected{% endif %}>Tersedia</option>
+                                <option value="Tidak Tersedia" {% if item and item.status == 'Tidak Tersedia' %}selected{% endif %}>Tidak Tersedia</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 mt-4 pt-3 border-top">
+                        <button type="submit" class="btn btn-dark px-5 rounded-pill">Simpan Data</button>
+                        <a href="{{ url_for('admin.equipment_list') }}" class="btn btn-light px-4 rounded-pill">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

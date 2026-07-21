@@ -1,0 +1,258 @@
+{% extends "admin/admin_base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Quick Stats Cards -->
+<div class="row g-4 mb-4">
+    <!-- Equipment Stats -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm border-start border-4 border-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="card-title mb-0 text-muted fw-bold letter-spacing-1">TOTAL ALAT</h6>
+                    <div class="stat-icon bg-light text-dark rounded-3"><i class="bi bi-box-seam"></i></div>
+                </div>
+                <div class="stat-value display-5 fw-bold mb-1">{{ total_equipment }}</div>
+                <div class="text-muted small">Total jenis peralatan</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm border-start border-4 border-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="card-title mb-0 text-muted fw-bold letter-spacing-1">TOTAL STOK</h6>
+                    <div class="stat-icon bg-light text-primary rounded-3"><i class="bi bi-boxes"></i></div>
+                </div>
+                <div class="stat-value display-5 fw-bold mb-1">{{ total_stock }}</div>
+                <div class="text-muted small">Total seluruh unit</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm border-start border-4 border-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="card-title mb-0 text-muted fw-bold letter-spacing-1">STOK TERSEDIA</h6>
+                    <div class="stat-icon bg-light text-success rounded-3"><i class="bi bi-check-circle"></i></div>
+                </div>
+                <div class="stat-value display-5 fw-bold mb-1">{{ available_stock }}</div>
+                <div class="text-muted small">Unit siap dipinjam</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm border-start border-4 border-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="card-title mb-0 text-muted fw-bold letter-spacing-1">SEDANG DIPINJAM</h6>
+                    <div class="stat-icon bg-light text-warning rounded-3"><i class="bi bi-arrow-left-right"></i></div>
+                </div>
+                <div class="stat-value display-5 fw-bold mb-1">{{ borrowed_qty }}</div>
+                <div class="text-muted small">Unit belum kembali</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Reservation Stats -->
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="bg-secondary bg-opacity-10 text-secondary p-3 rounded-3 fs-3"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <h6 class="mb-1 text-muted text-uppercase fw-bold letter-spacing-1" style="font-size: 0.75rem;">Menunggu</h6>
+                    <h3 class="mb-0 fw-bold">{{ waiting_reservations }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="bg-dark text-white p-3 rounded-3 fs-3"><i class="bi bi-check-all"></i></div>
+                <div>
+                    <h6 class="mb-1 text-muted text-uppercase fw-bold letter-spacing-1" style="font-size: 0.75rem;">Disetujui</h6>
+                    <h3 class="mb-0 fw-bold">{{ approved_reservations }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="bg-danger bg-opacity-10 text-danger p-3 rounded-3 fs-3"><i class="bi bi-x-circle"></i></div>
+                <div>
+                    <h6 class="mb-1 text-muted text-uppercase fw-bold letter-spacing-1" style="font-size: 0.75rem;">Ditolak</h6>
+                    <h3 class="mb-0 fw-bold">{{ rejected_reservations }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center gap-3 p-4">
+                <div class="bg-success bg-opacity-10 text-success p-3 rounded-3 fs-3"><i class="bi bi-arrow-return-left"></i></div>
+                <div>
+                    <h6 class="mb-1 text-muted text-uppercase fw-bold letter-spacing-1" style="font-size: 0.75rem;">Dikembalikan</h6>
+                    <h3 class="mb-0 fw-bold">{{ returned_reservations }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="chart-container h-100">
+            <h6>Alat Paling Sering Dipinjam</h6>
+            <div style="height: 300px;">
+                <canvas id="equipmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="chart-container h-100">
+            <h6>Reservasi Berdasarkan Kategori</h6>
+            <div style="height: 300px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Reservations -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-bottom border-light p-4 d-flex justify-content-between align-items-center">
+        <h6 class="mb-0 fw-bold text-uppercase letter-spacing-1 text-muted">Reservasi Terbaru</h6>
+        <a href="{{ url_for('admin.reservation_list') }}" class="btn btn-sm btn-outline-dark">Lihat Semua</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">Peminjam</th>
+                    <th>Peralatan</th>
+                    <th>Tanggal Pinjam</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in recent_reservations %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="fw-semibold text-dark">{{ r.user.full_name }}</div>
+                        <small class="text-muted">{{ r.user.identifier }}</small>
+                    </td>
+                    <td>
+                        <div class="fw-semibold">{{ r.equipment.name }}</div>
+                        <small class="text-muted">{{ r.quantity }} Unit</small>
+                    </td>
+                    <td>
+                        <div>{{ r.borrow_time.strftime('%d %b %Y') }}</div>
+                        <small class="text-muted">{{ r.borrow_time.strftime('%H:%M') }} WIB</small>
+                    </td>
+                    <td>
+                        {% if r.status == 'Menunggu' %}
+                            <span class="badge badge-status-menunggu">Menunggu</span>
+                        {% elif r.status == 'Disetujui' %}
+                            <span class="badge badge-status-disetujui">Disetujui</span>
+                        {% elif r.status == 'Ditolak' %}
+                            <span class="badge badge-status-ditolak">Ditolak</span>
+                        {% elif r.status == 'Dikembalikan' %}
+                            <span class="badge badge-status-dikembalikan">Dikembalikan</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-4">
+                        <a href="{{ url_for('admin.reservation_detail', id=r.id) }}" class="btn btn-sm btn-light rounded-pill">Detail</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">Belum ada data reservasi terbaru.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Shared chart config
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#666';
+        
+        // Setup Most Borrowed Bar Chart
+        const eqLabels = JSON.parse('{{ eq_labels | safe }}');
+        const eqData = JSON.parse('{{ eq_data | safe }}');
+        
+        if (eqLabels.length > 0) {
+            new Chart(document.getElementById('equipmentChart'), {
+                type: 'bar',
+                data: {
+                    labels: eqLabels,
+                    datasets: [{
+                        label: 'Total Reservasi',
+                        data: eqData,
+                        backgroundColor: '#1a1a1a',
+                        borderRadius: 4,
+                        barThickness: 32
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+        
+        // Setup Category Doughnut Chart
+        const catLabels = JSON.parse('{{ cat_labels | safe }}');
+        const catData = JSON.parse('{{ cat_data | safe }}');
+        
+        if (catLabels.length > 0) {
+            new Chart(document.getElementById('categoryChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: catLabels,
+                    datasets: [{
+                        data: catData,
+                        backgroundColor: ['#1a1a1a', '#4a4a4a', '#888888', '#cccccc', '#e5e5e5'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12, usePointStyle: true } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}
