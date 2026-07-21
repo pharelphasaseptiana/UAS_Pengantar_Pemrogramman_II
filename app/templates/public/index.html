@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Beranda — CampusMedia{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="hero-badge">
+                    <i class="bi bi-building"></i>
+                    Universitas Bale Bandung
+                </div>
+                <h1>Sistem Reservasi<br>Alat Multimedia<br>Kampus</h1>
+                <p class="lead mt-3">Platform digital untuk peminjaman peralatan multimedia di lingkungan Fakultas Teknologi Informasi. Cepat, mudah, dan terorganisir.</p>
+                <div class="d-flex gap-3 mt-4">
+                    <a href="{{ url_for('public.equipment_list') }}" class="btn btn-dark btn-lg rounded-pill px-4">
+                        <i class="bi bi-search me-2"></i>Lihat Peralatan
+                    </a>
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-dark btn-lg rounded-pill px-4">
+                        Daftar Sekarang
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5 text-center mt-5 mt-lg-0">
+                <div style="font-size: 8rem; color: var(--gray-200);">
+                    <i class="bi bi-display"></i>
+                </div>
+                <p class="text-muted mt-2">{{ equipment_count }} peralatan tersedia</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="section-padding">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2>Mengapa Menggunakan Sistem Ini?</h2>
+            <p class="text-muted">Manfaat digitalisasi peminjaman alat multimedia kampus</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-clock"></i>
+                    </div>
+                    <h5>Proses Cepat</h5>
+                    <p>Reservasi peralatan secara online tanpa perlu datang ke kantor program studi.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                    <h5>Tercatat Rapi</h5>
+                    <p>Setiap peminjaman dan pengembalian tercatat di database secara otomatis.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card h-100">
+                    <div class="feature-icon">
+                        <i class="bi bi-bar-chart"></i>
+                    </div>
+                    <h5>Laporan Real-time</h5>
+                    <p>Admin dapat memantau statistik penggunaan peralatan secara real-time.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Equipment Overview Section -->
+{% if latest_equipment %}
+<section class="section-padding" style="background-color: var(--white); border-top: 1px solid var(--gray-200);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="mb-1">Peralatan Terbaru</h2>
+                <p class="text-muted mb-0">Peralatan multimedia yang tersedia untuk dipinjam</p>
+            </div>
+            <a href="{{ url_for('public.equipment_list') }}" class="btn btn-outline-dark rounded-pill">
+                Lihat Semua <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for item in latest_equipment %}
+            <div class="col-md-6 col-lg-4">
+                <div class="equipment-card h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <div class="equipment-name">{{ item.name }}</div>
+                                <div class="equipment-brand">{{ item.brand or '-' }}</div>
+                            </div>
+                            {% if item.available_stock > 0 %}
+                                <span class="badge badge-stock-available">Tersedia</span>
+                            {% else %}
+                                <span class="badge badge-stock-empty">Habis</span>
+                            {% endif %}
+                        </div>
+                        <div class="equipment-meta">
+                            <span class="meta-item"><i class="bi bi-tag"></i> {{ item.category.name }}</span>
+                            <span class="meta-item"><i class="bi bi-box-seam"></i> Stok: {{ item.available_stock }}</span>
+                            <span class="meta-item"><i class="bi bi-geo-alt"></i> {{ item.location or '-' }}</span>
+                        </div>
+                        {% if current_user.is_authenticated and current_user.user_type != 'Admin' %}
+                            {% if item.available_stock > 0 %}
+                                <a href="{{ url_for('user.reserve', equipment_id=item.id) }}" class="btn btn-dark btn-sm w-100 rounded-pill">Reservasi</a>
+                            {% else %}
+                                <button class="btn btn-light btn-sm w-100 rounded-pill" disabled>Stok Habis</button>
+                            {% endif %}
+                        {% elif not current_user.is_authenticated %}
+                            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-dark btn-sm w-100 rounded-pill">Masuk untuk Reservasi</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
